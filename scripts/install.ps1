@@ -1,164 +1,178 @@
-$ErrorActionPreference = 'Stop'
-$RepoSlug = 'Politohh/gta6-real-vehicles-pack'
-$BaseUrl  = "https://github.com/$RepoSlug/releases/latest/download"
+﻿# -SourceDir: folder that already holds levels.o6tail.part1, .part2 and pack-extras.zip.
+param([string]$GameDir, [string]$VodkaDir, [string]$SourceDir, [switch]$Yes)
+. (Join-Path $PSScriptRoot 'common.ps1')
 
-Write-Host '======================================================' -ForegroundColor Cyan
-Write-Host '  GTA VI Real Vehicles Pack (157 Vehicles) Installer'  -ForegroundColor Cyan
-Write-Host '======================================================' -ForegroundColor Cyan
-Write-Host ''
+$PackRoot = Split-Path -Parent $PSScriptRoot
+$Tmp      = Join-Path $PackRoot 'temp-download'
 
-if (Get-Process -Name 'vodka','game_scarlett_master','larp' -ErrorAction SilentlyContinue) {
-    throw 'GTA VI is currently running. Please close the game first (Vodka Launcher can stay open).'
-}
-
-$defaultGame = 'C:\Games\Grand Theft Auto VI\game'
-if (Test-Path -LiteralPath "$defaultGame\levels.rpf") {
-    $inputPath = Read-Host "GTA VI 'game' folder [Press Enter for $defaultGame]"
-    $game = if ([string]::IsNullOrWhiteSpace($inputPath)) { $defaultGame } else { $inputPath.Trim().Trim('"') }
-} else {
-    $game = (Read-Host "Enter path to your GTA VI 'game' folder (the folder containing levels.rpf)").Trim().Trim('"')
-}
-
-if (!(Test-Path -LiteralPath "$game\levels.rpf") -or !(Test-Path -LiteralPath "$game\packs.rpf")) {
-    throw "Could not find levels.rpf and packs.rpf inside: $game"
-}
-
-$expectedLevelsSize = 76155065056L
-$actualLevelsSize   = (Get-Item -LiteralPath "$game\levels.rpf").Length
-if ($actualLevelsSize -ne $expectedLevelsSize) {
-    Write-Host "WARNING: Your levels.rpf size ($actualLevelsSize bytes) does not match clean GTA VI 1.0.2.1 ($expectedLevelsSize bytes)." -ForegroundColor Red
-    Write-Host 'OpenSix Lite may refuse to mount the overlay on a different game build or modified levels.rpf.' -ForegroundColor DarkYellow
-}
-
-$vodka = $null
-foreach ($candidate in @((Join-Path $env:LOCALAPPDATA 'VODKA'), (Join-Path $game 'vodka'))) {
-    if ($candidate -and (Test-Path -LiteralPath (Join-Path $candidate 'vodka.exe'))) {
-        $vInput = Read-Host "Vodka folder [Press Enter for $candidate]"
-        $vodka = if ([string]::IsNullOrWhiteSpace($vInput)) { $candidate } else { $vInput.Trim().Trim('"') }
-        break
+# Uses a copy the player already downloaded when its checksum is right, otherwise downloads
+# (and resumes a download that was cut off).
+function Get-PackFile([string]$Name) {
+    $expected = $PackHashes[$Name]
+    foreach ($dir in @($SourceDir, $PackRoot, (Split-Path -Parent $PackRoot), $Tmp, (Join-Path $env:USERPROFILE 'Downloads'))) {
+        if (!$dir) { continue }
+        $p = Join-Path $dir $Name
+        if (Test-Path -LiteralPath $p -PathType Leaf) {
+            Write-Host (T "Checking $p..." "Vérification de $p...") -ForegroundColor Gray
+            if (Test-FileHash $p $expected) { return $p }
+        }
     }
-}
-if (-not $vodka) {
-    $vodka = (Read-Host "Enter path to your Vodka folder (the folder containing vodka.exe, e.g. $env:LOCALAPPDATA\VODKA)").Trim().Trim('"')
-}
-if (!(Test-Path -LiteralPath (Join-Path $vodka 'vodka.exe'))) {
-    throw "Could not find vodka.exe inside: $vodka. Install Vodka first."
-}
-
-$tmp = Join-Path (Split-Path -Parent $PSScriptRoot) 'temp-download'
-New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-
-function Get-ReleaseFile([string]$Name) {
-    $dst = Join-Path $tmp $Name
-    Write-Host "Downloading $Name..." -ForegroundColor Yellow
-    & curl.exe -L --fail --retry 3 --progress-bar -o $dst "$BaseUrl/$Name"
-    if ($LASTEXITCODE -ne 0) { throw "Failed to download $Name (curl exit $LASTEXITCODE)" }
-    return $dst
-}
-
-function Confirm-Sha256([string]$Path, [string]$Expected) {
-    $actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpper()
-    if ($actual -ne $Expected.ToUpper()) {
-        throw "Checksum mismatch on $(Split-Path -Leaf $Path): expected $Expected, got $actual"
+    New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
+    $dst = Join-Path $Tmp $Name
+    Write-Host (T "Downloading $Name..." "Téléchargement de $Name...") -ForegroundColor Yellow
+    & curl.exe -L --fail --retry 5 --retry-delay 3 -C - --progress-bar -o $dst "$BaseUrl/$Name"
+    $code = $LASTEXITCODE
+    if (Test-FileHash $dst $expected) { return $dst }
+    if ($code -eq 0 -or $code -eq 22 -or $code -eq 33) {
+        # Complete but wrong, or not resumable: start clean next time.
+        if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
+        throw (T "$Name is damaged. Run install.bat again to download it again." "$Name est abîmé. Relance install.bat pour le retélécharger.")
     }
+    throw (T "Download of $Name was cut off (curl $code). Run install.bat again: it resumes where it stopped." `
+             "Le téléchargement de $Name a été coupé (curl $code). Relance install.bat : il reprendra où il s'est arrêté.")
 }
 
-$sumsPath = Get-ReleaseFile 'SHA256SUMS.txt'
-$sums = @{}
-foreach ($line in Get-Content -LiteralPath $sumsPath) {
-    if ($line -match '^([0-9A-Fa-f]{64})\s+(.+)$') {
-        $sums[$Matches[2].Trim()] = $Matches[1].ToUpper()
+Invoke-Main {
+    Write-Host '=============================================' -ForegroundColor Cyan
+    Write-Host '  GTA VI Real Vehicles Pack (157) - Installer' -ForegroundColor Cyan
+    Write-Host '=============================================' -ForegroundColor Cyan
+    Assert-GameClosed
+    $f = Find-Folders $GameDir $VodkaDir -Yes:$Yes
+    $game = $f.Game; $vodka = $f.Vodka
+    $modsDir = Join-Path $game 'mods'
+    if (!(Test-Path -LiteralPath (Join-Path $PackRoot "menu\$MenuRel")) -or !(Test-Path -LiteralPath (Join-Path $PackRoot "menu\$RealListRel"))) {
+        throw (T 'The "menu" folder is missing. Extract the whole ZIP, then run install.bat again.' 'Le dossier « menu » manque. Extrais tout le ZIP, puis relance install.bat.')
     }
-}
-
-$p1   = Get-ReleaseFile 'levels.o6tail.part1'
-Confirm-Sha256 $p1 $sums['levels.o6tail.part1']
-
-$p2   = Get-ReleaseFile 'levels.o6tail.part2'
-Confirm-Sha256 $p2 $sums['levels.o6tail.part2']
-
-$zip  = Get-ReleaseFile 'pack-extras.zip'
-Confirm-Sha256 $zip $sums['pack-extras.zip']
-
-# Backup existing xinput1_4.dll and vehicles_captured.txt if present
-$stamp  = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backup = Join-Path $game "mods-backup-$stamp"
-$backedUp = $false
-foreach ($rel in @('xinput1_4.dll', 'mods\Kerosene\vehicles_captured.txt')) {
-    $src = Join-Path $vodka $rel
-    if (Test-Path -LiteralPath $src) {
-        $dst = Join-Path $backup $rel
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
-        Copy-Item -LiteralPath $src -Destination $dst -Force
-        $backedUp = $true
+    # The cars come with the NS VI menu, and the menu runs in VISE. Checked before any download.
+    if (!(Test-Path -LiteralPath (Join-Path $vodka 'vise_core.dll'))) {
+        throw (T "This pack needs the NS VI menu, and the menu needs VISE, which is not in $vodka. Install VISE (https://github.com/letilav0/VISE), then run install.bat again. Nothing was changed." `
+                 "Ce pack a besoin du menu NS VI, et le menu a besoin de VISE, qui n'est pas dans $vodka. Installe VISE (https://github.com/letilav0/VISE), puis relance install.bat. Rien n'a été modifié.")
     }
-}
-if ($backedUp) {
-    Write-Host "Backed up previous loader/vehicle list to: $backup" -ForegroundColor Gray
-}
 
-# Reassemble levels.o6tail directly into game\mods\levels.o6tail
-$modsDir = Join-Path $game 'mods'
-New-Item -ItemType Directory -Force -Path $modsDir | Out-Null
-$levelsOut = Join-Path $modsDir 'levels.o6tail'
-Write-Host 'Reassembling levels.o6tail (~3.58 GB)...' -ForegroundColor Yellow
-$outStream = [IO.File]::Create($levelsOut)
-try {
-    foreach ($part in @($p1, $p2)) {
-        $inStream = [IO.File]::OpenRead($part)
-        try { $inStream.CopyTo($outStream, 4 * 1024 * 1024) } finally { $inStream.Dispose() }
+    $expectedSize = 76155065056L
+    $actualSize = (Get-Item -LiteralPath (Join-Path $game 'levels.rpf')).Length
+    if ($actualSize -ne $expectedSize) {
+        Write-Host (T "WARNING: levels.rpf is not the clean 1.0.2.1 file ($actualSize bytes, expected $expectedSize). The cars will probably not appear." `
+                      "ATTENTION : levels.rpf n'est pas celui de la version 1.0.2.1 ($actualSize octets au lieu de $expectedSize). Les voitures n'apparaîtront sans doute pas.") -ForegroundColor Red
+        if (!$Yes -and (Read-Host (T 'Install anyway? (y/N)' 'Installer quand même ? (o/N)')) -notmatch '^[yYoO]') {
+            throw (T 'Cancelled, nothing was changed.' 'Annulé, rien n''a été modifié.')
+        }
     }
-} finally {
-    $outStream.Dispose()
+    foreach ($place in @(@($game, 3.8GB), @($PackRoot, 4.0GB))) {
+        $drive = [IO.Path]::GetPathRoot($place[0])
+        if ($drive -match '^[A-Za-z]:') {
+            $need = if ([IO.Path]::GetPathRoot($game) -eq [IO.Path]::GetPathRoot($PackRoot)) { 7.8GB } else { $place[1] }
+            $free = (New-Object IO.DriveInfo $drive).AvailableFreeSpace
+            if ($free -lt $need) {
+                throw (T ("Not enough space on {0} {1:N1} GB free, {2:N1} GB needed." -f $drive, ($free / 1GB), ($need / 1GB)) `
+                         ("Pas assez de place sur {0} {1:N1} Go libres, {2:N1} Go nécessaires." -f $drive, ($free / 1GB), ($need / 1GB)))
+            }
+        }
+    }
+
+    $part1 = Get-PackFile 'levels.o6tail.part1'
+    $part2 = Get-PackFile 'levels.o6tail.part2'
+    $zip   = Get-PackFile 'pack-extras.zip'
+
+    # Everything is prepared and checked before the first installed file changes.
+    New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
+    $extras = Join-Path $Tmp 'extras'
+    if (Test-Path -LiteralPath $extras) { Remove-Item -LiteralPath $extras -Recurse -Force }
+    Expand-Archive -LiteralPath $zip -DestinationPath $extras -Force
+    foreach ($rel in @('mods/packs.o6tail', 'mods/levels.o6meta', 'mods/packs.o6meta', 'mods/opensix-lite.txt', 'mods/e60.engine',
+                       'vodka/xinput1_4.dll', 'vodka/mods/Kerosene/vehicles_captured.txt')) {
+        if (!(Test-FileHash (Join-Path $extras $rel) $PackHashes[$rel])) { throw (T "Damaged file in pack-extras.zip: $rel" "Fichier abîmé dans pack-extras.zip : $rel") }
+    }
+
+    # An older version may have left the pack switched off under another folder name.
+    $oldOff = Join-Path $game 'mods.real-vehicles-off'
+    if ((Test-Path -LiteralPath $oldOff) -and !(Test-Path -LiteralPath $modsDir)) { Rename-Item -LiteralPath $oldOff -NewName 'mods' }
+    New-Item -ItemType Directory -Force -Path $modsDir | Out-Null
+
+    $levelsOut = Join-Path $modsDir 'levels.o6tail'
+    $levelsReady = Test-FileHash $levelsOut $PackHashes['levels.o6tail']
+    $levelsNew = "$levelsOut.new"
+    if (!$levelsReady) {
+        Write-Host (T 'Joining the two parts (3.6 GB)...' 'Assemblage des deux parties (3,6 Go)...') -ForegroundColor Yellow
+        $out = [IO.File]::Create($levelsNew)
+        try {
+            foreach ($part in @($part1, $part2)) {
+                $in = [IO.File]::OpenRead($part)
+                try { $in.CopyTo($out, 4MB) } finally { $in.Dispose() }
+            }
+        } finally { $out.Dispose() }
+        if (!(Test-FileHash $levelsNew $PackHashes['levels.o6tail'])) {
+            Remove-Item -LiteralPath $levelsNew -Force
+            throw (T 'The joined levels.o6tail is damaged. Run install.bat again.' 'Le fichier levels.o6tail assemblé est abîmé. Relance install.bat.')
+        }
+    }
+
+    # Back up files of OTHER mods that are about to be replaced. The pack's own are not backed up.
+    $backup = Join-Path $game ('mods-backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    # packs.o6tail is the same in every version of the pack: next to it, levels.o6tail is an older version of ours.
+    $oldPack = Test-FileHash (Join-Path $modsDir 'packs.o6tail') $PackHashes['mods/packs.o6tail']
+    $othersOverlay = !$levelsReady -and !$oldPack -and (Test-Path -LiteralPath $levelsOut)
+    if ($othersOverlay) {
+        $to = Join-Path $backup 'game-mods'
+        New-Item -ItemType Directory -Force -Path $to | Out-Null
+        foreach ($name in $OverlayFiles) {
+            $p = Join-Path $modsDir $name
+            if (Test-Path -LiteralPath $p) { Move-Item -LiteralPath $p -Destination $to }
+        }
+        Write-Host (T "Another OpenSix mod was installed. Its files were moved to $to" "Un autre mod OpenSix était installé. Ses fichiers sont dans $to") -ForegroundColor Yellow
+    }
+
+    if (!$levelsReady) { Move-Item -LiteralPath $levelsNew -Destination $levelsOut -Force }
+    foreach ($name in @('packs.o6tail', 'levels.o6meta', 'packs.o6meta', 'opensix-lite.txt', 'e60.engine')) {
+        Copy-Item -LiteralPath (Join-Path $extras "mods\$name") -Destination (Join-Path $modsDir $name) -Force
+    }
+    # OpenSix Lite only accepts an overlay whose .o6meta holds the date of this PC's .rpf (offset 0x10).
+    foreach ($name in @('levels', 'packs')) {
+        $ft    = (Get-Item -LiteralPath (Join-Path $game "$name.rpf")).LastWriteTimeUtc.ToFileTimeUtc()
+        $meta  = Join-Path $modsDir "$name.o6meta"
+        $bytes = [IO.File]::ReadAllBytes($meta)
+        [Array]::Copy([BitConverter]::GetBytes([int64]$ft), 0, $bytes, 16, 8)
+        [IO.File]::WriteAllBytes($meta, $bytes)
+    }
+
+    # Loader: Vodka loads every DLL in its mods folder. xinput1_4.dll stays VISE's.
+    Repair-XInput $game $vodka
+    New-Item -ItemType Directory -Force -Path (Join-Path $vodka 'mods') | Out-Null
+    Copy-Item -LiteralPath (Join-Path $extras 'vodka\xinput1_4.dll') -Destination (Join-Path $vodka $LoaderRel) -Force
+    $offLoader = Join-Path $vodka $LoaderOffRel
+    if (Test-Path -LiteralPath $offLoader) { Remove-Item -LiteralPath $offLoader -Force }
+
+    # The cars are listed in the NS VI menu only. Older versions replaced Kerosene's list: put the player's own back.
+    foreach ($dir in Get-KeroseneDirs $vodka) {
+        $list = Join-Path $dir $ListName
+        $offList = Join-Path $dir $ListOffName
+        if (Test-FileHash $offList $ListHash) { Remove-Item -LiteralPath $offList -Force }
+        if (Test-FileHash $list $ListHash) {
+            $parent = Split-Path -Leaf (Split-Path -Parent $dir)
+            $mine = Find-Backup $game @("$parent\Kerosene\$ListName", "vodka\$parent\Kerosene\$ListName") $ListHash
+            if ($mine) { Copy-Item -LiteralPath $mine -Destination $list -Force } else { Remove-Item -LiteralPath $list -Force }
+        }
+    }
+    Install-Menu $PackRoot $vodka $backup
+    Remove-Item -LiteralPath $Tmp -Recurse -Force
+
+    Write-Host ''
+    Write-Host (T 'DONE! The 157 real vehicles are installed.' 'TERMINÉ ! Les 157 véhicules réels sont installés.') -ForegroundColor Green
+    Write-Host "  VODKA: $vodka"
+    if (Test-Path -LiteralPath (Join-Path $vodka 'vise_core.dll')) {
+        if (Test-Path -LiteralPath (Join-Path $vodka 'xinput1_4.dll')) {
+            Write-Host (T '  VISE: its files were left in place.' '  VISE : ses fichiers sont restés en place.') -ForegroundColor Green
+        }
+    }
+    if ($f.Config -and $f.Config.launch -and $f.Config.launch.disableNativeMods) {
+        Write-Host (T '  IMPORTANT: turn ON "Native mods" in the Vodka launcher (Mods page), or the cars will not load.' `
+                      '  IMPORTANT : active « Native mods » dans le launcher Vodka (page Mods), sinon les voitures ne se chargent pas.') -ForegroundColor Red
+    }
+    Write-Host ''
+    Write-Host (T 'To get a car in the game:' 'Pour faire apparaître une voiture en jeu :') -ForegroundColor Cyan
+    Write-Host (T '  Press F12 (NS VI menu) > Vehicles > Spawn Vehicle > Real vehicles, then pick a car.' '  Appuie sur F12 (menu NS VI) > Véhicules > Spawn Véhicule > Véhicules réels, puis choisis une voiture.')
+    Write-Host (T '  The spawn ID of every car is in VEHICLES.md (example: tempesta = Lamborghini Huracan).' `
+                  '  Le nom (Spawn ID) de chaque voiture est dans VEHICLES.md (exemple : tempesta = Lamborghini Huracan).')
+    Write-Host (T '  Cars look low quality? Raise "High-detail vehicles" in the Vodka settings to 8.' `
+                  '  Voitures de mauvaise qualité ? Monte « Vehicle HD Count » à 8 dans les réglages de Vodka.')
 }
-Write-Host 'Verifying reassembled levels.o6tail SHA-256...' -ForegroundColor Yellow
-Confirm-Sha256 $levelsOut $sums['levels.o6tail']
-
-# Extract pack-extras.zip
-$extractDir = Join-Path $tmp 'extras'
-if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
-Expand-Archive -LiteralPath $zip -DestinationPath $extractDir -Force
-
-foreach ($rel in @('mods\packs.o6tail','mods\levels.o6meta','mods\packs.o6meta','mods\opensix-lite.txt','mods\e60.engine')) {
-    $src = Join-Path $extractDir $rel
-    $dst = Join-Path $game $rel
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
-    Copy-Item -LiteralPath $src -Destination $dst -Force
-    Confirm-Sha256 $dst $sums[$rel.Replace('\','/')]
-}
-
-# Sync base-archive LastWriteTime (offset 0x10) in .o6meta to this machine's levels.rpf / packs.rpf
-foreach ($name in @('levels', 'packs')) {
-    $rpfPath  = Join-Path $game "$name.rpf"
-    $metaPath = Join-Path $modsDir "$name.o6meta"
-    $ft       = (Get-Item -LiteralPath $rpfPath).LastWriteTimeUtc.ToFileTimeUtc()
-    $bytes    = [IO.File]::ReadAllBytes($metaPath)
-    [Array]::Copy([BitConverter]::GetBytes([int64]$ft), 0, $bytes, 16, 8)
-    [IO.File]::WriteAllBytes($metaPath, $bytes)
-}
-Write-Host 'Synced overlay metadata timestamps to your local levels.rpf / packs.rpf.' -ForegroundColor Green
-
-# Install OpenSix Lite loader into the actual Vodka directory (next to vodka.exe)
-$srcDll = Join-Path $extractDir 'vodka\xinput1_4.dll'
-$dstDll = Join-Path $vodka 'xinput1_4.dll'
-Copy-Item -LiteralPath $srcDll -Destination $dstDll -Force
-Confirm-Sha256 $dstDll $sums['vodka/xinput1_4.dll']
-
-$keroseneDir = Join-Path $vodka 'mods\Kerosene'
-if (Test-Path -LiteralPath $keroseneDir) {
-    $srcAlias = Join-Path $extractDir 'vodka\mods\Kerosene\vehicles_captured.txt'
-    $dstAlias = Join-Path $keroseneDir 'vehicles_captured.txt'
-    Copy-Item -LiteralPath $srcAlias -Destination $dstAlias -Force
-    Confirm-Sha256 $dstAlias $sums['vodka/mods/Kerosene/vehicles_captured.txt']
-    Write-Host 'Installed 157-vehicle Kerosene spawn list.' -ForegroundColor Green
-} else {
-    Write-Host 'Note: Kerosene folder not found; skipped vehicles_captured.txt (all 157 cars still work in traffic/spawns).' -ForegroundColor DarkYellow
-}
-
-# Clean up temp downloads
-Remove-Item -LiteralPath $tmp -Recurse -Force
-
-Write-Host ''
-Write-Host 'SUCCESS! All 157 real-world vehicles are installed and verified.' -ForegroundColor Green
-Write-Host 'Tip: In Vodka settings, set Vehicle HD Count to 8-16 so nearby cars stay in full HD.' -ForegroundColor Cyan
-Write-Host 'You can now launch GTA VI through Vodka.' -ForegroundColor Green
