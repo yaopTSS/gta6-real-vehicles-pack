@@ -1,0 +1,97 @@
+LICENCE NS VI MODS
+Copyright (c) 2026 NS VI Mods - https://ns-vi-mods.pages.dev
+Tous droits réservés. / All rights reserved.
+
+(English version below)
+
+============================================================
+FRANÇAIS
+============================================================
+
+1. Ce qui est protégé
+Cette licence couvre uniquement ce que NS VI Mods a créé dans ce pack
+(« le Contenu ») : le menu NS VI Mods, ainsi que les scripts, corrections et
+textes ajoutés par NS VI Mods dans la version 1.1.0.
+
+2. Ce que tu peux faire
+- Télécharger et utiliser le Contenu gratuitement, pour jouer.
+- Modifier ta copie pour ton usage personnel.
+- Montrer le pack en photo, en vidéo ou en direct, même sur une chaîne
+  monétisée, en citant NS VI Mods et son site.
+- Partager le lien vers la page officielle.
+
+3. Ce qui est interdit sans accord écrit de NS VI Mods
+- Remettre le Contenu en ligne, modifié ou non, sur un autre site, serveur
+  ou dépôt.
+- Le vendre, ou le placer derrière un paiement, un abonnement ou un lien
+  rémunéré.
+- Le reprendre dans un autre mod ou un autre pack.
+- Te présenter comme son auteur, ou retirer les crédits ou cette licence.
+
+4. Ce qui n'appartient pas à NS VI Mods
+Cette licence ne couvre pas les éléments suivants et ne retire aucun droit
+à leurs auteurs :
+- Le pack d'origine « GTA VI Real Vehicles Pack » (version 1.0.0), créé par
+  Politohh : https://github.com/Politohh/gta6-real-vehicles-pack
+- Les modèles de véhicules : ils restent à leurs auteurs, cités dans
+  VEHICLES.md, et suivent leurs propres conditions.
+- VISE, Kerosene, les données de gtadb.org et les polices Noto : ils gardent
+  leurs licences, reproduites ou indiquées dans menu/CREDITS.txt.
+- OpenSix, Vodka et ViceHook : ils gardent les conditions de leurs projets.
+- Grand Theft Auto, les marques et les logos automobiles : ils restent à
+  leurs propriétaires. Ce pack n'est ni officiel ni approuvé par eux.
+Les droits accordés par les règles de GitHub, par ces licences ou par la loi
+restent valables.
+
+5. Fin de l'autorisation
+Si tu ne respectes pas cette licence, tu n'as plus le droit d'utiliser ni de
+partager le Contenu.
+
+6. Sans garantie
+Le Contenu est fourni « tel quel ». Dans les limites permises par la loi,
+NS VI Mods n'est pas responsable des problèmes liés à son utilisation.
+Fais une copie de tes sauvegardes.
+
+============================================================
+ENGLISH
+============================================================
+
+1. What is protected
+This licence only covers what NS VI Mods created in this pack ("the
+Content"): the NS VI Mods menu, and the scripts, fixes and texts added by
+NS VI Mods in version 1.1.0.
+
+2. What you may do
+- Download and use the Content for free, to play.
+- Modify your own copy for personal use.
+- Show the pack in pictures, videos or streams, including on a monetised
+  channel, with credit to NS VI Mods and its site.
+- Share the link to the official page.
+
+3. What is not allowed without written permission from NS VI Mods
+- Re-uploading the Content, modified or not, to another site, server or
+  repository.
+- Selling it, or putting it behind a payment, a subscription or a paid link.
+- Reusing it in another mod or pack.
+- Claiming to be its author, or removing the credits or this licence.
+
+4. What does not belong to NS VI Mods
+This licence does not cover the items below and takes no right away from
+their authors:
+- The original "GTA VI Real Vehicles Pack" (version 1.0.0), created by
+  Politohh: https://github.com/Politohh/gta6-real-vehicles-pack
+- The vehicle models: they belong to their authors, credited in VEHICLES.md,
+  under their own terms.
+- VISE, Kerosene, the gtadb.org data and the Noto fonts: they keep their own
+  licences, included or named in menu/CREDITS.txt.
+- OpenSix, Vodka and ViceHook: they keep their projects' terms.
+- Grand Theft Auto and all car brands and logos: they belong to their owners.
+  This pack is neither official nor endorsed by them.
+Rights granted by GitHub's terms, by those licences or by law still apply.
+
+5. Termination
+If you break this licence, you may no longer use or share the Content.
+
+6. No warranty
+The Content is provided "as is". To the extent the law allows, NS VI Mods is
+not liable for problems caused by its use. Back up your saves.

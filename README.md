@@ -1,17 +1,25 @@
 # GTA VI Real Vehicles Pack (157 Vehicles — WIP)
 
-![Views](https://hits.sh/github.com/Politohh/gta6-real-vehicles-pack.svg?style=for-the-badge&label=Views&color=0e75b6)
-[![Downloads](https://img.shields.io/github/downloads/Politohh/gta6-real-vehicles-pack/total?style=for-the-badge&logo=github&label=Downloads&color=2ea44f)](https://github.com/Politohh/gta6-real-vehicles-pack/releases)
+![Views](https://hits.sh/github.com/yaopTSS/gta6-real-vehicles-pack.svg?style=for-the-badge&label=Views&color=0e75b6)
+[![Downloads](https://img.shields.io/github/downloads/yaopTSS/gta6-real-vehicles-pack/total?style=for-the-badge&logo=github&label=Downloads&color=2ea44f)](https://github.com/yaopTSS/gta6-real-vehicles-pack/releases)
 
 ![Lamborghini Huracán LP 610-4 in GTA VI](screenshots/03-huracan-mountain.jpg)
 
-An experimental, work-in-progress **157 real-world vehicle replacement pack** for **GTA VI** running on **Vodka** via **OpenSix Lite** + **Kerosene** (with custom private rims, converted lighting/glass/interiors, and the BMW M5 E60 V10 audio swap).
+An experimental, work-in-progress **157 real-world vehicle replacement pack** for **GTA VI** running on **Vodka** via **OpenSix Lite**, with the **NS VI Mods** menu to get the cars (and custom private rims, converted lighting/glass/interiors, and the BMW M5 E60 V10 audio swap).
 
 > **⚠️ Work-in-Progress / Known Bugs**
 > This pack was built as a personal project and archived here so it isn't lost. Expect bugs and rough edges:
+> - **1.1.0:** doors of `emerus`, `furia`, `vitello` and `schutzen` now open as on the game's original car (upwards for `vitello`, sideways for the other three) instead of into the body. On 25 vehicles, parts wrongly attached to the engine, a fender, the grille or a bumper are now attached to the chassis. Checked in the files, not yet in game.
+> - **1.1.0:** broken windows now follow the shape of the real car instead of leaving a black panel (143 cars). Checked in the files, not yet in game. The undersized `sanchez` body is fixed.
+> - **1.1.0:** panels, doors or windows vanishing or shifting when getting in or out, or after a crash: nearly every model lacked the table that ties each piece of mesh to its car part. It is now written for all cars. Checked in the files, not yet in game.
+> - **1.1.0:** doors, bonnet, boot and front seats shifting when getting in, driving or after a crash: the game drives these joints to their place on its original car, but the pack had moved them. The joints are back where the game expects them; the visible bodywork is unchanged. Measured in game; the fix is checked in the files, not yet in game.
+> - **1.1.0:** grille, lower bumper, wheel arches or trim vanishing when getting in: these pieces were attached to a part the game hides while the player is inside. They are now attached to the bodywork. `cypher` (BMW M3 CS G80) also gets the cabin its simplified model lacked. Fixed in the files, not yet checked in game.
+> - **1.1.0:** headlight or tail light floating next to some locked cars (Audi RS7 `animus` and 13 other models): these lights were attached to the mirrors and moved with them when the game folds the mirrors. They are now fixed to the car. Two small windows attached to the wrong door (`neon`, `astron`) are fixed too. Checked in the files, not yet in game.
+> - **1.1.0:** the pack's 157 vehicles no longer show crash damage (dents, scratches, detached parts, lights, wheels). Each crash damages the engine (5% for a medium hit, 12% for a big one) until it fails, handling is unchanged and dirt stays. The driver's window no longer breaks when you get out. While driving, a broken window or lost part is repaired at once; engine, tyre and dirt state are kept. Other vehicles are not affected. Needs VISE. Not yet checked in game.
+> - **1.1.0:** the **NS VI Mods** menu is now required and comes with the pack (needs VISE). Its *Real vehicles* page lists all 157 cars under their real names.
 > - Some vehicles still have visual, collision, LOD, or door-physics quirks in motion.
-> - **Game build requirement:** Built against the **Xbox Series 1.0.2.1** base archives (`levels.rpf` / `packs.rpf`) under **Vodka 0.8.1**. Because OpenSix Lite metadata pins the exact base archive size/header, it may not mount on a different GTA VI build.
-> - Original GTA VI game files are **not** included — this only contains the OpenSix Lite overlay, loader, and Kerosene vehicle list.
+> - **Game build requirement:** Built against the **Xbox Series 1.0.2.1** base archives (`levels.rpf` / `packs.rpf`) under **Vodka 0.8.1**. The `mods\opensix_lite.dll` loader location was found and reported by Bnjah974 (issue 7). Because OpenSix Lite metadata pins the exact base archive size/header, it may not mount on a different GTA VI build.
+> - Original GTA VI game files are **not** included — this only contains the OpenSix Lite overlay, loader, and NS VI menu.
 
 ---
 
@@ -51,59 +59,80 @@ An experimental, work-in-progress **157 real-world vehicle replacement pack** fo
 
 ## How to Install (Simple 3-Step Setup)
 
+🇫🇷 **[Guide en français](LISEZ-MOI.md)**
+
 ### Requirements
-- **GTA VI** (`1.0.2.1`) running via **[Vodka](https://github.com/skuza-oss/vodka)** (supports both **Vodka 0.9.0+** in `%LocalAppData%\VODKA` and **Vodka 0.8.x** in `game\vodka\`)
-- **[Kerosene](https://github.com/ACDevkit/Kerosene)** installed in your Vodka `mods\` folder (optional, but recommended for spawning cars by name)
-- ~**4 GB** of free disk space during install (~**3.7 GB** installed)
+- **GTA VI** (`1.0.2.1`) running via **[Vodka](https://github.com/skuza-oss/vodka)** 0.4.12 or newer
+- **[VISE](https://github.com/letilav0/VISE)** (**required**): 1.0.1 or newer recommended (0.9.8 minimum), with `vise-menu.asi` on. Without it, `install.bat` stops and changes nothing
+- **NS VI Mods** menu (**required**): it gives access to the cars. `install.bat` installs it for you
+- **8 GB** of free disk space during install (~**3.7 GB** installed)
 - **Close GTA VI** before running the installer (Vodka Launcher can stay open)
 
 ### Steps
-1. Click the green **Code** button above → **Download ZIP**, and extract it anywhere (for example, your Desktop or Downloads folder).
+1. Click the green **Code** button above → **Download ZIP**, then right-click the ZIP → **Extract All**. Do not run anything from inside the ZIP.
 2. Double-click **`install.bat`**.
-3. Confirm your GTA VI `game` folder (the folder containing `levels.rpf`) and your **Vodka** folder (auto-detects `%LocalAppData%\VODKA` and `game\vodka`).
+3. It finds your GTA VI and VODKA folders (it reads them from the Vodka launcher). Check them and press **Enter**.
 
-The installer will automatically:
-- Download the latest release files from GitHub (~3.7 GB total, split into two parts + extras)
-- Verify every file's **SHA-256 checksum**
-- Reassemble `levels.o6tail` and verify its integrity
-- Sync `levels.o6meta` / `packs.o6meta` timestamps to your local `levels.rpf` / `packs.rpf` so OpenSix Lite mounts cleanly on any `1.0.2.1` install
-- Back up your existing `xinput1_4.dll` and `mods\Kerosene\vehicles_captured.txt`
-- Install the 157-vehicle overlay (`game\mods\`), the OpenSix Lite loader (`xinput1_4.dll` next to `vodka.exe`, which automatically chains into `ViceHook.dll` / Kerosene), and the 157-car Kerosene menu list (`vehicles_captured.txt`)
+You never have to copy a file into the VODKA folder yourself. If the download is cut off, run `install.bat` again: it resumes. Files you already downloaded (for example in `Downloads`) are reused.
 
-### Recommended Vodka Setting
-In Vodka's graphics settings, raise **`Vehicle HD Count`** from `2` to **`8`–`16`** (if your GPU VRAM allows). Leaving it at `2` forces nearby traffic and parked cars onto lower-detail models even up close.
+### Spawning a car
+Load your Story Mode save, press **F12** to open the NS VI menu, then **Vehicles > Spawn Vehicle > Real vehicles**: pick a category, then a car. Left and right change the variant. The search at the top of the page finds a car by its real name.
+
+The cars also appear in traffic.
+
+If you already have the NS VI menu, your settings, garage and favourites are kept. A newer version of the menu is kept.
+
+### VISE
+The pack no longer touches `xinput1_4.dll`, the file VISE starts from. Its loader is now `mods\opensix_lite.dll` in your VODKA folder. If an older version of this pack turned VISE off, run the new `install.bat`: it puts VISE's file back from the backup. If it finds no backup, it tells you to run `Install-VISE.cmd` once.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| F12 does nothing | Check that VISE is installed and `vise-menu.asi` is on. With frame generation, use VISE 1.0.1 or newer and set `frame_gen_compat = safe` under `[vise]` in `vise.ini`. |
+| No *Real vehicles* page | Run `install.bat` again, and check the pack is not switched off (`toggle.bat`). |
+| Stock cars still appear | In the Vodka launcher, **Mods** page: turn on **Native mods** and check `opensix_lite.dll` is enabled. Then run `install.bat` again. |
+| Still stock cars | `opensix-mods.log` should say `Lite: active`. `validation failed` means the game is not a clean 1.0.2.1. |
+| Blurry cars, parts missing at a distance | Raise **Vehicle HD Count** to **8** in Vodka's graphics settings. |
 
 ---
 
 ## Toggling Off / Uninstalling
 
-- **Temporarily disable / re-enable all 157 cars:** Close GTA VI and double-click **`toggle.bat`**. This switches between the 157 real cars and stock GTA VI cars in one second without deleting any files.
-- **Uninstall completely:** Close GTA VI and double-click **`uninstall.bat`**. This removes `game\mods\` and restores your backed-up `xinput1_4.dll` and `vehicles_captured.txt`.
-- **Updating Kerosene later:** If you update Kerosene, **do not** overwrite `game\vodka\xinput1_4.dll` with Kerosene's own `xinput1_4.dll` — our OpenSix Lite `xinput1_4.dll` already loads `mods\ViceHook.dll` and `Kerosene.asi`. Just update `mods\ViceHook.dll`, `mods\Kerosene.asi`, and the `mods\Kerosene\` data files.
+- **`toggle.bat`** switches between the real cars and the stock cars.
+- **`uninstall.bat`** removes the pack's own files. Other mods are not touched, and the NS VI menu stays (without its *Real vehicles* page).
 
 ---
 
 ## Manual Install (Alternative)
 
-> **Recommended:** Use `install.bat` above — it automatically places `xinput1_4.dll` next to `vodka.exe` and syncs the `.o6meta` timestamps to your `levels.rpf` / `packs.rpf`.
+> `install.bat` is recommended: it also syncs the `.o6meta` timestamps, without which the cars do not load.
 
-If you prefer to install by hand from the [Releases](../../releases/latest) page:
-1. Download `levels.o6tail.part1`, `levels.o6tail.part2`, and `pack-extras.zip`.
-2. Combine the two parts into `levels.o6tail`:
+1. From the [Releases](../../releases/latest) page, download `levels.o6tail.part1`, `levels.o6tail.part2` and `pack-extras.zip`.
+2. Combine the parts:
    ```cmd
    copy /b levels.o6tail.part1 + levels.o6tail.part2 levels.o6tail
    ```
-3. Extract `mods\` from `pack-extras.zip` into your GTA VI `game` folder (next to `levels.rpf`), and move the combined `levels.o6tail` into `game\mods\levels.o6tail`.
-4. Copy `vodka\xinput1_4.dll` from `pack-extras.zip` into your **real Vodka folder** (next to `vodka.exe`, e.g. `%LocalAppData%\VODKA\xinput1_4.dll` on Vodka 0.9.0+ or `game\vodka\xinput1_4.dll` on Vodka 0.8.x).
-5. *(Optional)* Copy `vodka\mods\Kerosene\vehicles_captured.txt` into your Vodka `mods\Kerosene\` folder.
-6. Sync the `.o6meta` timestamps in PowerShell (replace `C:\Games\Grand Theft Auto VI\game` with your GTA VI folder):
+3. Extract `mods\` from `pack-extras.zip` into your GTA VI `game` folder, and put `levels.o6tail` in `game\mods\`.
+4. Copy `vodka\xinput1_4.dll` from `pack-extras.zip` to the `mods` folder next to `vodka.exe` and **rename it `opensix_lite.dll`**. Do not put it next to `vodka.exe`: that breaks VISE.
+5. Copy the `scripts` folder from this pack's `menu` folder next to `vodka.exe` (NS VI menu, required, needs VISE).
+6. Sync the `.o6meta` timestamps in PowerShell (use your own GTA VI folder):
    ```powershell
    $g = 'C:\Games\Grand Theft Auto VI\game'; foreach ($n in 'levels','packs') { $ft = (Get-Item "$g/$n.rpf").LastWriteTimeUtc.ToFileTimeUtc(); $m = "$g/mods/$n.o6meta"; $b = [IO.File]::ReadAllBytes($m); [Array]::Copy([BitConverter]::GetBytes([int64]$ft), 0, $b, 16, 8); [IO.File]::WriteAllBytes($m, $b) }
    ```
 
 ---
-
 ## Credits & Acknowledgements
 
+- **Original pack:** [GTA VI Real Vehicles Pack](https://github.com/Politohh/gta6-real-vehicles-pack) 1.0.0, created by **[Politohh](https://github.com/Politohh)**. Version 1.1.0 is a modified version by NS VI Mods.
 - **Tools:** [OpenSix](https://github.com/OpenSix), [Vodka](https://github.com/skuza-oss/vodka), [Kerosene](https://github.com/ACDevkit/Kerosene), and [ViceHook](https://github.com/0x000NULL/vicehook).
+- **NS VI Mods** menu ([ns-vi-mods.pages.dev](https://ns-vi-mods.pages.dev)). Its own credits and licences (VISE, Kerosene, gtadb.org, Noto fonts) are in [menu/CREDITS.txt](menu/CREDITS.txt).
 - **Vehicle Models:** All 157 real-world vehicle models were created by talented GTA V modding community authors on GTA5-Mods.com and GTAinside.com. Individual links are listed in [VEHICLES.md](VEHICLES.md). If you are an original author and would like your model credited differently or removed, please open an issue.
+
+---
+
+## License
+
+This repository is public but **not open source**. What NS VI Mods added here (its menu, and its scripts, fixes and texts for version 1.1.0) is under the [NS VI Mods licence](LICENSE.txt): free to use, but no re-upload, sale or reuse in another pack without written permission.
+
+Politohh's original pack, the vehicle models and third-party tools are not covered: they stay with their authors, under their own terms.
